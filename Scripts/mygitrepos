@@ -45,6 +45,7 @@ REPOS=(
     50 y ~/Repos/Oberon/polibtls                             git@github.com:tkurtbond/polibtls.git
     50 y ~/Repos/Oberon/polibz                               git@github.com:tkurtbond/polibz.git
     50 y ~/Repos/Oberon/polout                               git@github.com:tkurtbond/polout.git
+    50 y ~/Repos/Oberon/pofonts                              git@github.com:tkurtbond/pofonts.git
     50 y ~/Repos/Oberon/pomermaid                            git@github.com:tkurtbond/pomermaid.git
     50 y ~/Repos/Oberon/pogemini                             git@github.com:tkurtbond/pogemini.git
     50 y ~/Repos/Oberon/pogeminilib                          git@github.com:tkurtbond/pogeminilib.git
