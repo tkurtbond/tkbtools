@@ -261,8 +261,11 @@ NETBSD_SCRIPTS=\
 LINUX_SCRIPTS=\
 	Linux/linux-active-wifi \
 	Linux/linux-capabilities \
-	Linux/linux-loadkeys \
 	Linux/linux-light \
+	Linux/linux-loadkeys \
+	Linux/linux-luks-close \
+	Linux/linux-luks-create \
+	Linux/linux-luks-open \
 	Linux/linux-screen-resolutions \
 	Linux/linux-set-consolefont \
 	# Nothing here
