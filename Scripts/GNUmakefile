@@ -71,9 +71,9 @@ SCRIPTS= \
 	darcs-inventory \
 	dedos.py \
 	delay-swayidle \
+	demoji \
 	deslash \
 	devolvepdf \
-	dmenu_emoji \
 	domail \
 	do-text-mapper \
 	ebook \
