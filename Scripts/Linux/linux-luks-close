@@ -1,0 +1,116 @@
+#! /usr/bin/env python3
+"""Unmount and close a LUKS container opened by linux-luks-open.
+
+Usage: linux-luks-close MOUNTPOINT|FILE
+
+Given the mount point, or the container file itself, unmounts the
+filesystem, locks the LUKS device and detaches the loop device.  It only
+acts on loop-backed containers, never on a LUKS partition of a real disk.
+No root is needed: this goes through UDisks2 and polkit.
+"""
+
+import os
+import re
+import sys
+
+import gi
+gi.require_version('Gio', '2.0')
+from gi.repository import Gio, GLib
+
+UD = 'org.freedesktop.UDisks2'
+TIMEOUT_MS = 10 * 60 * 1000
+CONN = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+PROG = os.path.basename(sys.argv[0])
+
+
+def die(msg):
+    print(f'{PROG}: {msg}', file=sys.stderr)
+    sys.exit(1)
+
+
+def errmsg(err):
+    return re.sub(r'^GDBus\.Error:\S+ ', '', err.message)
+
+
+def call(path, iface, method, sig=None, args=()):
+    params = GLib.Variant(sig, args) if sig else None
+    res = CONN.call_sync(UD, path, iface, method, params, None,
+                         Gio.DBusCallFlags.ALLOW_INTERACTIVE_AUTHORIZATION,
+                         TIMEOUT_MS, None)
+    return res.unpack() if res is not None else ()
+
+
+def objects():
+    return call('/org/freedesktop/UDisks2',
+                'org.freedesktop.DBus.ObjectManager', 'GetManagedObjects')[0]
+
+
+def b2s(value):
+    return bytes(value).rstrip(b'\0').decode()
+
+
+def find_loop(objs, file):
+    real = os.path.realpath(file)
+    for path, ifaces in objs.items():
+        loop = ifaces.get(UD + '.Loop')
+        if loop and b2s(loop['BackingFile']) == real:
+            return path
+    return None
+
+
+def find_mounted(objs, mountpoint):
+    real = os.path.realpath(mountpoint)
+    for path, ifaces in objs.items():
+        fs = ifaces.get(UD + '.Filesystem')
+        if fs and real in (b2s(m) for m in fs['MountPoints']):
+            return path
+    return None
+
+
+def find_cleartext(objs, crypto):
+    for path, ifaces in objs.items():
+        block = ifaces.get(UD + '.Block')
+        if block and block.get('CryptoBackingDevice') == crypto:
+            return path
+    return None
+
+
+def main():
+    if len(sys.argv) != 2:
+        die('usage: linux-luks-close MOUNTPOINT|FILE')
+    arg = sys.argv[1]
+    objs = objects()
+
+    if os.path.isfile(arg):
+        loop = find_loop(objs, arg)
+        if not loop:
+            die(f'{arg} is not open')
+    elif os.path.isdir(arg):
+        fs = find_mounted(objs, arg)
+        if not fs:
+            die(f'{arg} is not a mount point known to UDisks')
+        loop = objs[fs][UD + '.Block'].get('CryptoBackingDevice', '/')
+        if loop == '/':
+            die(f'{arg} is not on a LUKS device')
+    else:
+        die(f'{arg}: no such file or directory')
+
+    if UD + '.Loop' not in objs.get(loop, {}):
+        die(f'{arg} is on a LUKS device that is not a loop device; '
+            'not touching it')
+
+    try:
+        cleartext = find_cleartext(objs, loop)
+        if cleartext:
+            fs = objs[cleartext].get(UD + '.Filesystem')
+            if fs and fs['MountPoints']:
+                call(cleartext, UD + '.Filesystem', 'Unmount', '(a{sv})',
+                     ({},))
+            call(loop, UD + '.Encrypted', 'Lock', '(a{sv})', ({},))
+        call(loop, UD + '.Loop', 'Delete', '(a{sv})', ({},))
+    except GLib.Error as e:
+        die(errmsg(e))
+
+
+if __name__ == '__main__':
+    main()

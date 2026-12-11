@@ -1,0 +1,148 @@
+#! /usr/bin/env python3
+"""Open and mount a LUKS container FILE, and print its mount point.
+
+Usage: linux-luks-open FILE
+
+Sets up a loop device for FILE, unlocks it and mounts the filesystem
+under /run/media/$USER.  Only the mount point goes to standard output, so
+  cd "$(linux-luks-open secret.img)"
+works.  Steps already done (the file is already open or mounted) are
+skipped.  No root is needed: this goes through UDisks2 and polkit.  The
+passphrase is asked for on the terminal, or read as one line from standard
+input if that is not a terminal.  Close it again with linux-luks-close.
+"""
+
+import getpass
+import os
+import re
+import sys
+import time
+
+import gi
+gi.require_version('Gio', '2.0')
+from gi.repository import Gio, GLib
+
+UD = 'org.freedesktop.UDisks2'
+TIMEOUT_MS = 10 * 60 * 1000
+CONN = Gio.bus_get_sync(Gio.BusType.SYSTEM, None)
+PROG = os.path.basename(sys.argv[0])
+
+
+def die(msg):
+    print(f'{PROG}: {msg}', file=sys.stderr)
+    sys.exit(1)
+
+
+def errmsg(err):
+    return re.sub(r'^GDBus\.Error:\S+ ', '', err.message)
+
+
+def call(path, iface, method, sig=None, args=(), fds=None):
+    params = GLib.Variant(sig, args) if sig else None
+    flags = Gio.DBusCallFlags.ALLOW_INTERACTIVE_AUTHORIZATION
+    if fds is None:
+        res = CONN.call_sync(UD, path, iface, method, params, None, flags,
+                             TIMEOUT_MS, None)
+    else:
+        res, _ = CONN.call_with_unix_fd_list_sync(
+            UD, path, iface, method, params, None, flags, TIMEOUT_MS,
+            Gio.UnixFDList.new_from_array(fds), None)
+    return res.unpack() if res is not None else ()
+
+
+def objects():
+    return call('/org/freedesktop/UDisks2',
+                'org.freedesktop.DBus.ObjectManager', 'GetManagedObjects')[0]
+
+
+def wait_for(path, iface):
+    """Return the objects once PATH has IFACE (UDisks probes in the
+    background after a change), or None after a few seconds."""
+    for _ in range(50):
+        objs = objects()
+        if UD + iface in objs.get(path, {}):
+            return objs
+        time.sleep(0.1)
+    return None
+
+
+def b2s(value):
+    return bytes(value).rstrip(b'\0').decode()
+
+
+def find_loop(objs, file):
+    real = os.path.realpath(file)
+    for path, ifaces in objs.items():
+        loop = ifaces.get(UD + '.Loop')
+        if loop and b2s(loop['BackingFile']) == real:
+            return path
+    return None
+
+
+def find_cleartext(objs, crypto):
+    for path, ifaces in objs.items():
+        block = ifaces.get(UD + '.Block')
+        if block and block.get('CryptoBackingDevice') == crypto:
+            return path
+    return None
+
+
+def read_passphrase():
+    if not sys.stdin.isatty():
+        return sys.stdin.readline().rstrip('\n')
+    return getpass.getpass('Passphrase: ')
+
+
+def main():
+    if len(sys.argv) != 2:
+        die('usage: linux-luks-open FILE')
+    file = sys.argv[1]
+    if not os.path.isfile(file):
+        die(f'{file}: not a regular file')
+
+    new_loop = False
+    loop = find_loop(objects(), file)
+    try:
+        if not loop:
+            fd = os.open(file, os.O_RDWR)
+            # The fd list takes ownership of fd and closes it.
+            (loop,) = call('/org/freedesktop/UDisks2/Manager',
+                           UD + '.Manager', 'LoopSetup', '(ha{sv})', (0, {}),
+                           fds=[fd])
+            new_loop = True
+        objs = wait_for(loop, '.Encrypted')
+        if objs is None:
+            die(f'{file}: not a LUKS container')
+
+        cleartext = find_cleartext(objs, loop)
+        if not cleartext:
+            try:
+                (cleartext,) = call(loop, UD + '.Encrypted', 'Unlock',
+                                    '(sa{sv})', (read_passphrase(), {}))
+            except GLib.Error as e:
+                die(f'cannot unlock {file}: '
+                    f'{errmsg(e)}')
+        new_loop = False   # unlocked: keep it, even if mounting fails
+
+        objs = wait_for(cleartext, '.Filesystem')
+        if objs is None:
+            die(f'{file}: no filesystem found inside the container')
+        mounts = objs[cleartext][UD + '.Filesystem']['MountPoints']
+        if mounts:
+            mount = b2s(mounts[0])
+        else:
+            (mount,) = call(cleartext, UD + '.Filesystem', 'Mount',
+                            '(a{sv})', ({},))
+        print(mount)
+    except GLib.Error as e:
+        die(errmsg(e))
+    finally:
+        if new_loop:
+            try:
+                call(loop, UD + '.Loop', 'Delete', '(a{sv})', ({},))
+            except GLib.Error:
+                pass
+
+
+if __name__ == '__main__':
+    main()
