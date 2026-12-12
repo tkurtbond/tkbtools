@@ -91,6 +91,7 @@ REPOS=(
     55 y ~/Repos/RPG/OVA-Farscape                            git@github.com:tkurtbond/OVA-Farscape.git
     55 y ~/Repos/RPG/Centauri-Knights-4E                     git@github.com:tkurtbond/Centauri-Knights-4E.git
     55 y ~/Repos/RPG/Centauri-Knights-2E                     git@github.com:tkurtbond/Centauri-Knights-2E.git
+    55 y ~/Repos/RPG/1PG                                     git@github.com:tkurtbond/1PG.git
     53 y ~/Repos/RPG/The-Mecha-Hack                          git@github.com:tkurtbond/The-Mecha-Hack.git
     50 y ~/Repos/CPB/initiative-tracker                      git@github.com:cpaulbond/initiative-tracker.git
     45 y ~/Repos/Oberon/oberon-experiments/                  git@github.com:tkurtbond/oberon-experiments.git
