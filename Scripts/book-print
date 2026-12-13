@@ -2,7 +2,7 @@
 
 [ "$1" = "" ] && { echo "$0: requires at least one filename" 1>&2; exit 2; }
 
-: "${LPDEST:=EPSON_ET-2980_Series}"
+: "${LPDEST:=Epson-ET-2980}"
 
 lp -d "$LPDEST" \
    -o Duplex=DuplexNoTumble \
