@@ -16,7 +16,7 @@ do
 done
 
 
-for i in Src/modpath Src/Scheme/Chicken/build/smodpath Src/Ada/development/bin/amodpath ~/Repos/Oberon/oberon-tools/OModPath
+for i in Src/modpath Src/Scheme/Chicken/build/smodpath Src/Ada/development/bin/amodpath ~/Repos/Oberon/oberon-tools/voc-build/OModPath ~/Repos/Oberon/oberon-tools/poc-build/OModPath
 do
     if [[ -n $MODPATH ]] && ! [[ $i =~ .*/$MODPATH ]]; then
         echo skipping variant $i
