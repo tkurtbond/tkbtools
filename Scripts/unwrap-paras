@@ -1,7 +1,12 @@
 #! /usr/bin/env bash
 
-# https://stackoverflow.com/questions/39734125/sed-to-combine-n-text-lines-separated-by-blank-lines
+# Join each paragraph onto one line.  A paragraph ends at a line that is
+# empty or contains only whitespace.  Handles CRLF input (output is LF).
+# Leading and trailing whitespace on each line is removed.
 
-# alternative: perl -00 -lpe 'tr/\n/ /'
-
-sed '/./{:a;N;s/\n\(.\)/ \1/;ta}' "$@"
+awk '
+{ sub(/\r$/, "") }
+/^[[:space:]]*$/ { if (p != "") print p; p = ""; print ""; next }
+{ sub(/^[[:space:]]+/, ""); sub(/[[:space:]]+$/, ""); p = (p == "" ? $0 : p " " $0) }
+END { if (p != "") print p }
+' "$@"
