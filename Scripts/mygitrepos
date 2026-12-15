@@ -59,6 +59,9 @@ REPOS=(
     50 y ~/Repos/Oberon/poroff                               git@github.com:tkurtbond/poroff.git
     50 y ~/Repos/Oberon/poJson                               git@github.com:tkurtbond/poJson.git
     50 y ~/Repos/Oberon/pococo-r                             git@github.com:tkurtbond/pococo-r.git
+    50 y ~/Repos/Oberon/pococo-yacc                          git@github.com:tkurtbond/pococo-yacc.git
+    50 y ~/Repos/Oberon/benchmarks                           git@github.com:tkurtbond/benchmarks.git
+    50 y ~/Repos/Oberon/tkeeper                              git@github.com:tkurtbond/tkeeper.git
     50 y ~/Repos/Scheme/Chicken/5/slibfyaml                  git@github.com:tkurtbond/slibfyaml.git
     55 y ~/Repos/RPG/Misc-RPG                                git@github.com:tkurtbond/Misc-RPG.git
     55 y ~/Repos/RPG/TFT/QuickQuests                         git@github.com:tkurtbond/QuickQuests.git
