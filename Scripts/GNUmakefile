@@ -223,8 +223,9 @@ SCRIPTS= \
 	uncomment-perl \
 	unpack-mail \
 	unpack-mail.alt \
-	unwrap \
+	unwrap-to-one \
 	unwrap-paras \
+	unwrap-paras-sed
 	usatime \
 	uwork \
 	vms-size \
