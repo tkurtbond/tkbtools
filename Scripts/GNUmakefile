@@ -225,7 +225,7 @@ SCRIPTS= \
 	unpack-mail.alt \
 	unwrap-to-one \
 	unwrap-paras \
-	unwrap-paras-sed
+	unwrap-paras-sed \
 	usatime \
 	uwork \
 	vms-size \
