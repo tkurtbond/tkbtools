@@ -28,8 +28,8 @@ $(BINDIR)/% : %
 # There is a C implementation of ordinalday in ../Src which gets installed.
 
 SCRIPTS= \
-	monocle
-	sway-next-workspace
+	monocle \
+	sway-next-workspace \
 	# Nothing Here
 
 NOTSRC=
