@@ -1,0 +1,7 @@
+#! /usr/bin/env bash
+
+atla-VMs | grep -v mabelode | cut -d' ' -f2 | while read host
+do
+    echo host: $host
+    ssh -n root@$host /sbin/shutdown -p now
+done

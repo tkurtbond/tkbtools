@@ -57,6 +57,7 @@ SCRIPTS= \
 	books-per-day \
 	book-print \
 	book-signatures \
+	BSD-VMs-shutdown \
 	check-eggs \
 	check-stuff \
 	code2pandoc \
