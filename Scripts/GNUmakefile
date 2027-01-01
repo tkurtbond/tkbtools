@@ -196,6 +196,7 @@ SCRIPTS= \
 	sort-with-commas \
 	sort-words \
 	spotify-flatpack \
+	ssh-wayvnc \
 	ssh-xauth.sh \
 	ssh2repo \
 	sshenv \
@@ -204,6 +205,7 @@ SCRIPTS= \
 	start-sway \
 	start-swayidle \
 	start-wayvnc \
+	start-wayvnc-later \
 	sway-windows \
 	strip-leading-hash \
 	sum-bp \

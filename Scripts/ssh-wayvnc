@@ -1,0 +1,5 @@
+#! /usr/bin/env bash
+
+export HOST="${1:-atla.home}"
+
+ssh -L 5900:localhost:5900 user@$HOST

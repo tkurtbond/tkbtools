@@ -1,0 +1,8 @@
+#! /usr/bin/env bash
+
+# This only works if this actually matches the socket, so look at
+# $XDG_RUNTIME_DIR/wayland-*.
+
+export SOCKET_NUMBER="${1:-1}"
+
+WAYLAND_DISPLAY=wayland-${SOCKET_NUMBER} wayvnc 127.0.0.1 5900
