@@ -58,6 +58,7 @@ SCRIPTS= \
 	book-print \
 	book-signatures \
 	BSD-VMs-shutdown \
+	BSD-VMs-startup \
 	check-eggs \
 	check-stuff \
 	code2pandoc \

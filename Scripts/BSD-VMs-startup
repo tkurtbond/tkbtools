@@ -1,0 +1,8 @@
+#! /usr/bin/env bash
+
+virsh -c qemu:///system   list --all | grep -i bsd | grep 'shut off' | awk '{ print $2; }' | while read vmname
+do
+    echo "Starting $vmname"
+    virsh -c qemu:///system start "$vmname"
+done
+
