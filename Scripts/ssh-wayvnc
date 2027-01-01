@@ -1,5 +1,5 @@
 #! /usr/bin/env bash
 
-export HOST="${1:-atla.home}"
+export USER_HOST="${1:-atla.home}" # user defaults to current user.
 
-ssh -L 5900:localhost:5900 user@$HOST
+ssh -L 5900:localhost:5900 $HUSER_HOST
