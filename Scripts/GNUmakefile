@@ -203,6 +203,7 @@ SCRIPTS= \
 	start-gpodder \
 	start-sway \
 	start-swayidle \
+	start-wayvnc \
 	sway-windows \
 	strip-leading-hash \
 	sum-bp \
