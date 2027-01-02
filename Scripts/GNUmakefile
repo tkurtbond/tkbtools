@@ -201,6 +201,7 @@ SCRIPTS= \
 	ssh-xauth.sh \
 	ssh2repo \
 	sshenv \
+	sshfs-to \
 	sshgo \
 	start-gpodder \
 	start-sway \

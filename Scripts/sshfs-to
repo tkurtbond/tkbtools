@@ -1,0 +1,8 @@
+#! /usr/bin/env bash
+
+export USER_HOST="${1:-atla.home}" # user defaults to current user.
+
+REMOTEDIR=~/remote
+[[ -d $REMOTEDIR ]] || mkdir -p $REMOTEDIR
+
+sshfs $USER_HOST:/home/tkb $REMOTEDIR -o reconnect,ServerAliveInterval=15,ServerAliveCountMax=3
